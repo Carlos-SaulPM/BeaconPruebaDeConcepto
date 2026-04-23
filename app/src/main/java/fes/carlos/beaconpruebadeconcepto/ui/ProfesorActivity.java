@@ -10,9 +10,12 @@ import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ProgressBar;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -32,8 +35,12 @@ public class ProfesorActivity extends AppCompatActivity {
     private TextView textEstado;
     private TextView textDatosEnviados;
     private TextView textLogs;
+    private TextView textContador;
+    private Switch switchAndroidId;
+    private Switch switchTimestamp;
     private Button btnIniciar;
     private Button btnDetener;
+    private Button btnLimpiarLogs;
     private ProgressBar progressBeacon;
 
     private boolean bluetoothHabilitado = false;
@@ -51,6 +58,67 @@ public class ProfesorActivity extends AppCompatActivity {
         obtenerAndroidId();
         verificarBluetooth();
         inicializarAnunciante();
+        configurarContador();
+    }
+
+    private void configurarContador() {
+        TextWatcher watcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                actualizarContador();
+            }
+        };
+
+        editToken.addTextChangedListener(watcher);
+        editPayload.addTextChangedListener(watcher);
+
+        switchAndroidId.setOnCheckedChangeListener((buttonView, isChecked) -> actualizarContador());
+        switchTimestamp.setOnCheckedChangeListener((buttonView, isChecked) -> actualizarContador());
+
+        actualizarContador();
+    }
+
+    private void actualizarContador() {
+        boolean incluirId = switchAndroidId.isChecked();
+        boolean incluirTiempo = switchTimestamp.isChecked();
+
+        String token = editToken.getText().toString();
+        String mensaje = editPayload.getText().toString();
+
+        int separadores = 0;
+        if (incluirId) separadores++;
+        if (!mensaje.isEmpty()) separadores++;
+        if (incluirTiempo) separadores++;
+
+        int caracteresReservados = separadores;
+        if (incluirId) caracteresReservados += androidId.length();
+        if (incluirTiempo) caracteresReservados += 10;
+
+        int disponibles = ConstantesBeacon.LIMITE_PAYLOAD - caracteresReservados;
+        int usados = token.length() + mensaje.length();
+        int restantes = disponibles - usados;
+
+        textContador.setText("Restantes: " + Math.max(0, restantes) + " caracteres");
+
+        if (restantes < 0) {
+            textContador.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+        } else {
+            textContador.setTextColor(getResources().getColor(R.color.dark_gray));
+        }
+
+        int maxCampo = Math.max(0, disponibles);
+        editToken.setFilters(new android.text.InputFilter[]{
+            new android.text.InputFilter.LengthFilter(maxCampo)
+        });
+        editPayload.setFilters(new android.text.InputFilter[]{
+            new android.text.InputFilter.LengthFilter(maxCampo)
+        });
     }
 
     private void inicializarVistas() {
@@ -60,8 +128,12 @@ public class ProfesorActivity extends AppCompatActivity {
         textEstado = findViewById(R.id.textEstado);
         textDatosEnviados = findViewById(R.id.textDatosEnviados);
         textLogs = findViewById(R.id.textLogs);
+        textContador = findViewById(R.id.textContador);
+        switchAndroidId = findViewById(R.id.switchAndroidId);
+        switchTimestamp = findViewById(R.id.switchTimestamp);
         btnIniciar = findViewById(R.id.btnIniciar);
         btnDetener = findViewById(R.id.btnDetener);
+        btnLimpiarLogs = findViewById(R.id.btnLimpiarLogs);
         progressBeacon = findViewById(R.id.progressBeacon);
 
         btnIniciar.setEnabled(false);
@@ -190,18 +262,28 @@ public void onClickIniciar(View v) {
             return;
         }
 
-        String timestamp = String.valueOf(System.currentTimeMillis() / 1000);
+        boolean incluirId = switchAndroidId.isChecked();
+        boolean incluirTiempo = switchTimestamp.isChecked();
 
-        String payload;
+        StringBuilder payloadBuilder = new StringBuilder();
+
+        if (incluirId) {
+            payloadBuilder.append(androidId).append("|");
+        }
+        payloadBuilder.append(token);
         if (!mensaje.isEmpty()) {
-            payload = androidId + "|" + token + "|" + mensaje + "|" + timestamp;
-        } else {
-            payload = androidId + "|" + token + "|" + timestamp;
+            payloadBuilder.append("|").append(mensaje);
+        }
+        if (incluirTiempo) {
+            payloadBuilder.append("|").append(System.currentTimeMillis() / 1000);
         }
 
+        String payload = payloadBuilder.toString();
+
         if (payload.length() > ConstantesBeacon.LIMITE_PAYLOAD) {
-            payload = payload.substring(0, ConstantesBeacon.LIMITE_PAYLOAD);
-            agregarLog("AVISO: Payload truncado a " + ConstantesBeacon.LIMITE_PAYLOAD + " bytes");
+            Toast.makeText(this, "Datos muy largos para el beacon",
+                    Toast.LENGTH_SHORT).show();
+            return;
         }
 
         agregarLog("Payload (" + payload.length() + " bytes): " + payload);
@@ -233,6 +315,10 @@ public void onClickIniciar(View v) {
         progressBeacon.setVisibility(View.GONE);
 
         agregarLog("Beacon detenido");
+    }
+
+    public void onClickLimpiarLogs(View v) {
+        textLogs.setText("> Historial limpiado");
     }
 
     private void agregarLog(String mensaje) {

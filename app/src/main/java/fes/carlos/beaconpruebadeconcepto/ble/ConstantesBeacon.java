@@ -8,6 +8,9 @@ public class ConstantesBeacon {
 
     public static final int LIMITE_PAYLOAD = 50;
 
+    public static final int MAX_TOKEN = 35;
+    public static final int MAX_MENSAJE = 15;
+
     public static final int TIEMPO_ACTUALIZACION_MS = 30000;
 
     public static final int TIEMPO_ESCANEO_MS = 15000;
