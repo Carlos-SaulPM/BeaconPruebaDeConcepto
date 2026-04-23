@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="@color/white">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Beacon Prueba de Concepto"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        android:layout_marginBottom="48dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona tu rol"
+        android:textSize="18sp"
+        android:textColor="@color/black"
+        android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnProfesor"
+        android:layout_width="200dp"
+        android:layout_height="80dp"
+        android:text="Modo Profesor\n(Emisor)"
+        android:textSize="16sp"
+        android:onClick="onClickProfesor"
+        android:backgroundTint="@color/purple_500"
+        android:textColor="@color/white"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnAlumno"
+        android:layout_width="200dp"
+        android:layout_height="80dp"
+        android:text="Modo Alumno\n(Receptor)"
+        android:textSize="16sp"
+        android:onClick="onClickAlumno"
+        android:backgroundTint="@color/teal_700"
+        android:textColor="@color/white" />
+
+</LinearLayout>
