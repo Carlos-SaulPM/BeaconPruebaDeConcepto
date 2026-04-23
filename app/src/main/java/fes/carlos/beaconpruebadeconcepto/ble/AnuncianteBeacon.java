@@ -48,16 +48,7 @@ public class AnuncianteBeacon {
         this.listenerActualizacion = listener;
     }
 
-    public boolean isEstaAnunciando() {
-        return estaAnunciando;
-    }
-
-    public String getPayloadActual() {
-        return payloadActual;
-    }
-
     private static final int LIMITE_ADVERTISEMENT = 25;
-    private static final int LIMITE_SCAN_RESPONSE = 25;
 
     public boolean iniciarAnuncio(String payload) {
         if (anunciante == null) {
