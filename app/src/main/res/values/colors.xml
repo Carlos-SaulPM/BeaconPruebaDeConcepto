@@ -12,4 +12,7 @@
     <color name="red">#FFF44336</color>
     <color name="gray">#FF9E9E9E</color>
     <color name="light_gray">#FFF5F5F5</color>
+    <color name="dark_gray">#FF616161</color>
+    <color name="border_gray">#FFBDBDBD</color>
+    <color name="card_background">#FFFFFFFF</color>
 </resources>

@@ -2,7 +2,8 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/light_gray">
+    android:background="@color/light_gray"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,34 +14,35 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Modo Alumno - Receptor Beacon"
-            android:textSize="20sp"
+            android:text="Alumno - Escanear Beacon"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/black"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="20dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Radar de Señal:"
+            android:text="Intensidad de senal"
             android:textSize="14sp"
-            android:textColor="@color/black" />
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="8dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/textRssiNumero"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="-- dBm"
-                android:textSize="24sp"
+                android:textSize="28sp"
                 android:textStyle="bold"
-                android:textColor="@color/black"
+                android:textColor="@color/purple_700"
                 android:layout_marginEnd="16dp" />
 
             <ProgressBar
@@ -57,9 +59,10 @@
         <Button
             android:id="@+id/btnEscanear"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Escanear Beacons"
+            android:layout_height="60dp"
+            android:text="ESCANEAR"
             android:textSize="16sp"
+            android:textStyle="bold"
             android:onClick="onClickEscanear"
             android:backgroundTint="@color/purple_500"
             android:layout_marginBottom="16dp" />
@@ -69,119 +72,148 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Estado: Listo"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ID Dispositivo:"
-            android:textSize="14sp"
-            android:textColor="@color/black" />
-
-        <TextView
-            android:id="@+id/textDeviceId"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textSize="14sp"
-            android:textColor="@color/purple_700"
-            android:background="@color/white"
-            android:padding="8dp"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Token:"
-            android:textSize="14sp"
-            android:textColor="@color/black" />
-
-        <TextView
-            android:id="@+id/textToken"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textSize="14sp"
-            android:textColor="@color/purple_700"
-            android:background="@color/white"
-            android:padding="8dp"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Mensaje:"
-            android:textSize="14sp"
-            android:textColor="@color/black" />
-
-        <TextView
-            android:id="@+id/textMensaje"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textSize="14sp"
-            android:textColor="@color/purple_700"
-            android:background="@color/white"
-            android:padding="8dp"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Timestamp:"
-            android:textSize="14sp"
-            android:textColor="@color/black" />
-            android:textColor="@color/black" />
-
-        <TextView
-            android:id="@+id/textTimestamp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textSize="14sp"
-            android:textColor="@color/purple_700"
-            android:background="@color/white"
-            android:padding="8dp"
+            android:textColor="@color/dark_gray"
             android:layout_marginBottom="16dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Datos completos:"
+            android:text="Datos recibidos"
             android:textSize="14sp"
-            android:textColor="@color/black" />
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="8dp" />
 
-        <TextView
-            android:id="@+id/textDatosRecibidos"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="--"
-            android:textSize="14sp"
-            android:textColor="@color/teal_700"
-            android:background="@color/white"
-            android:padding="8dp"
-            android:layout_marginBottom="16dp" />
+            android:orientation="vertical"
+            android:background="@drawable/logs_background"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:text="ID:"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_gray" />
+
+                <TextView
+                    android:id="@+id/textDeviceId"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="--"
+                    android:textSize="14sp"
+                    android:textColor="@color/black" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:text="Token:"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_gray" />
+
+                <TextView
+                    android:id="@+id/textToken"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="--"
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:text="Mensaje:"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_gray" />
+
+                <TextView
+                    android:id="@+id/textMensaje"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="--"
+                    android:textSize="14sp"
+                    android:textColor="@color/black" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:text="Timestamp:"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_gray" />
+
+                <TextView
+                    android:id="@+id/textTimestamp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="--"
+                    android:textSize="14sp"
+                    android:textColor="@color/teal_700" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textDatosRecibidos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sin datos"
+                android:textSize="13sp"
+                android:textColor="@color/teal_700" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Logs:"
+            android:text="Historial de actividad"
             android:textSize="14sp"
-            android:textColor="@color/black" />
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="8dp" />
 
         <TextView
             android:id="@+id/textLogs"
             android:layout_width="match_parent"
-            android:layout_height="200dp"
+            android:layout_height="280dp"
             android:text="> Inicializado"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textColor="@color/black"
-            android:background="@color/white"
-            android:padding="8dp"
-            android:scrollbars="vertical" />
+            android:background="@drawable/logs_background"
+            android:padding="12dp"
+            android:scrollbars="vertical"
+            android:gravity="top|start" />
 
     </LinearLayout>
 </ScrollView>
