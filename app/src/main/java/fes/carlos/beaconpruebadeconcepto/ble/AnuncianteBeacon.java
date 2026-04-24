@@ -48,8 +48,6 @@ public class AnuncianteBeacon {
         this.listenerActualizacion = listener;
     }
 
-    private static final int LIMITE_ADVERTISEMENT = 25;
-
     public boolean iniciarAnuncio(String payload) {
         if (anunciante == null) {
             Log.e(TAG, "Anunciante BLE no disponible");
@@ -60,7 +58,7 @@ public class AnuncianteBeacon {
         }
 
         if (payload == null || payload.isEmpty()) {
-            payload = "TESTBEACON";
+            payload = ConstantesBeacon.PAYLOAD_DEFAULT;
         }
 
         payload = payload.trim();
@@ -147,6 +145,7 @@ public class AnuncianteBeacon {
     private void detenerTareaActualizacion() {
         if (tareaActualizacion != null) {
             manejador.removeCallbacks(tareaActualizacion);
+            manejador.removeCallbacksAndMessages(null);
             tareaActualizacion = null;
         }
     }
@@ -166,12 +165,12 @@ public class AnuncianteBeacon {
             String parte1;
             String parte2;
 
-            if (payload.length() <= LIMITE_ADVERTISEMENT) {
+            if (payload.length() <= ConstantesBeacon.LIMITE_ADVERTISEMENT) {
                 parte1 = payload;
                 parte2 = "";
             } else {
-                parte1 = payload.substring(0, LIMITE_ADVERTISEMENT);
-                parte2 = payload.substring(LIMITE_ADVERTISEMENT);
+                parte1 = payload.substring(0, ConstantesBeacon.LIMITE_ADVERTISEMENT);
+                parte2 = payload.substring(ConstantesBeacon.LIMITE_ADVERTISEMENT);
             }
 
             if (!parte1.isEmpty()) {
@@ -199,8 +198,8 @@ public class AnuncianteBeacon {
 
         try {
             String parte2 = "";
-            if (payload.length() > LIMITE_ADVERTISEMENT) {
-                parte2 = payload.substring(LIMITE_ADVERTISEMENT);
+            if (payload.length() > ConstantesBeacon.LIMITE_ADVERTISEMENT) {
+                parte2 = payload.substring(ConstantesBeacon.LIMITE_ADVERTISEMENT);
             }
 
             if (!parte2.isEmpty()) {
@@ -210,7 +209,7 @@ public class AnuncianteBeacon {
                 Log.d(TAG, "SR payload: '" + parte2 + "' (len=" + parte2.length() + ", bytes=" + bytes2.length + ")");
                 Log.d(TAG, ">>> FIN SR ENVIADO >>>");
             } else {
-                Log.d(TAG, ">>> SR NO ENVIADO (payload <= " + LIMITE_ADVERTISEMENT + ") >>>");
+                Log.d(TAG, ">>> SR NO ENVIADO (payload <= " + ConstantesBeacon.LIMITE_ADVERTISEMENT + ") >>>");
             }
 
             constructor.setIncludeDeviceName(false);

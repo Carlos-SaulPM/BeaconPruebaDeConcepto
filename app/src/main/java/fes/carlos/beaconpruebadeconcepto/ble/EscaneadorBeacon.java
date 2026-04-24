@@ -25,7 +25,6 @@ public class EscaneadorBeacon {
     private final BluetoothAdapter adaptadorBluetooth;
 
     private boolean estaEscaneando = false;
-    private static final int LIMITE_ADVERTISEMENT = 20;
 
     private ScanCallback callbackEscaneo;
     private Runnable tareaTimeout;
@@ -161,6 +160,7 @@ public class EscaneadorBeacon {
     private void detenerTimeout() {
         if (tareaTimeout != null) {
             manejador.removeCallbacks(tareaTimeout);
+            manejador.removeCallbacksAndMessages(null);
             tareaTimeout = null;
         }
     }

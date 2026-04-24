@@ -5,23 +5,13 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothManager;
-import android.bluetooth.le.AdvertiseCallback;
-import android.bluetooth.le.AdvertiseData;
-import android.bluetooth.le.AdvertiseSettings;
-import android.bluetooth.le.BluetoothLeAdvertiser;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
-
-import java.nio.charset.StandardCharsets;
 
 public class ServicioBeaconEmisor extends Service {
 
@@ -33,29 +23,24 @@ public class ServicioBeaconEmisor extends Service {
     public static final String ACCION_DETENER = "com.beaconprueba.DETENER";
     public static final String EXTRA_PAYLOAD = "payload";
 
-    private BluetoothLeAdvertiser anunciante;
-    private Handler manejador;
-    private Runnable tareaActualizacion;
-    private boolean estaAnunciando = false;
-    private String payloadActual = "";
-    private AdvertiseCallback callbackAnuncio;
+    private AnuncianteBeacon anuncianteBeacon;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        manejador = new Handler(Looper.getMainLooper());
-        iniciarBluetooth();
         crearCanalNotificacion();
-    }
-
-    private void iniciarBluetooth() {
-        BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
-        if (bm != null) {
-            BluetoothAdapter a = bm.getAdapter();
-            if (a != null) {
-                anunciante = a.getBluetoothLeAdvertiser();
+        anuncianteBeacon = new AnuncianteBeacon(this);
+        anuncianteBeacon.setListener(new AnuncianteBeacon.ActualizacionListener() {
+            @Override
+            public void onBeaconActualizado(String payload) {
+                actualizarNotificacion("Beacon ACTIVO: " + payload);
             }
-        }
+
+            @Override
+            public void onError(String mensaje) {
+                actualizarNotificacion("Error: " + mensaje);
+            }
+        });
     }
 
     @Override
@@ -64,140 +49,42 @@ public class ServicioBeaconEmisor extends Service {
 
         String accion = intent.getAction();
         if (ACCION_INICIAR.equals(accion)) {
-            payloadActual = intent.getStringExtra(EXTRA_PAYLOAD);
-            if (payloadActual == null || payloadActual.isEmpty()) {
-                payloadActual = "TESTBEACON";
-            }
-            if (payloadActual.length() > 20) {
-                payloadActual = payloadActual.substring(0, 20);
+            String payload = intent.getStringExtra(EXTRA_PAYLOAD);
+            if (payload == null || payload.isEmpty()) {
+                payload = ConstantesBeacon.PAYLOAD_DEFAULT;
             }
 
             startForeground(NOTIFICACION_ID, crearNotificacion("Iniciando..."));
-            iniciarAnuncio();
+
+            boolean iniciado = anuncianteBeacon.iniciarAnuncio(payload);
+            if (iniciado) {
+                actualizarNotificacion("Beacon ACTIVO: " + payload);
+            } else {
+                actualizarNotificacion("Error al iniciar beacon");
+            }
+
         } else if (ACCION_DETENER.equals(accion)) {
-            detenerAnuncio();
+            if (anuncianteBeacon != null) {
+                anuncianteBeacon.detenerAnuncio();
+            }
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
         }
 
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
-    private void iniciarAnuncio() {
-        if (anunciante == null) {
-            Log.e(TAG, "Anunciante no disponible");
-            stopSelf();
-            return;
+    @Override
+    public void onDestroy() {
+        if (anuncianteBeacon != null) {
+            anuncianteBeacon.detenerAnuncio();
         }
-
-        AdvertiseSettings settings = new AdvertiseSettings.Builder()
-                .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
-                .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
-                .setConnectable(false)
-                .build();
-
-        AdvertiseData datos = new AdvertiseData.Builder()
-                .setIncludeDeviceName(true)
-                .build();
-
-        AdvertiseData respuesta = new AdvertiseData.Builder()
-                .addManufacturerData(ConstantesBeacon.MANUFACTURER_ID,
-                        payloadActual.getBytes(StandardCharsets.UTF_8))
-                .build();
-
-        try {
-            anunciante.startAdvertising(settings, datos, respuesta, obtenerCallback());
-            iniciarTareaActualizacion();
-            estaAnunciando = true;
-            actualizarNotificacion("Beacon ACTIVO: " + payloadActual);
-            Log.i(TAG, "Beacon iniciado: " + payloadActual);
-        } catch (Exception e) {
-            Log.e(TAG, "Error al iniciar", e);
-            actualizarNotificacion("Error: " + e.getMessage());
-        }
+        super.onDestroy();
     }
 
-    private void detenerAnuncio() {
-        if (anunciante != null && estaAnunciando) {
-            try {
-                anunciante.stopAdvertising(obtenerCallback());
-            } catch (Exception e) {
-                Log.w(TAG, "Error al detener", e);
-            }
-        }
-        detenerTareaActualizacion();
-        estaAnunciando = false;
-        Log.i(TAG, "Beacon detenido");
-    }
-
-    private void iniciarTareaActualizacion() {
-        tareaActualizacion = new Runnable() {
-            @Override
-            public void run() {
-                if (estaAnunciando && payloadActual != null) {
-                    AdvertiseSettings settings = new AdvertiseSettings.Builder()
-                            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
-                            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
-                            .setConnectable(false)
-                            .build();
-
-                    AdvertiseData datos = new AdvertiseData.Builder()
-                            .setIncludeDeviceName(true)
-                            .build();
-
-                    AdvertiseData respuesta = new AdvertiseData.Builder()
-                            .addManufacturerData(ConstantesBeacon.MANUFACTURER_ID,
-                                    payloadActual.getBytes(StandardCharsets.UTF_8))
-                            .build();
-
-                    try {
-                        anunciante.stopAdvertising(obtenerCallback());
-                    } catch (Exception e) {
-                        Log.w(TAG, "Error al detener antes de reiniciar", e);
-                    }
-
-                    manejador.postDelayed(() -> {
-                        if (estaAnunciando) {
-                            try {
-                                anunciante.startAdvertising(settings, datos, respuesta,
-                                        obtenerCallback());
-                            } catch (Exception e) {
-                                Log.e(TAG, "Error al reiniciar", e);
-                            }
-                        }
-                    }, 100);
-
-                    manejador.postDelayed(this, ConstantesBeacon.TIEMPO_ACTUALIZACION_MS);
-                }
-            }
-        };
-        manejador.postDelayed(tareaActualizacion, ConstantesBeacon.TIEMPO_ACTUALIZACION_MS);
-    }
-
-    private void detenerTareaActualizacion() {
-        if (tareaActualizacion != null) {
-            manejador.removeCallbacks(tareaActualizacion);
-            tareaActualizacion = null;
-        }
-    }
-
-    private AdvertiseCallback obtenerCallback() {
-        if (callbackAnuncio == null) {
-            callbackAnuncio = new AdvertiseCallback() {
-                @Override
-                public void onStartSuccess(AdvertiseSettings settingsInEffect) {
-                    Log.i(TAG, "Anuncio exitoso");
-                }
-
-                @Override
-                public void onStartFailure(int errorCode) {
-                    Log.e(TAG, "Anuncio falló: " + errorCode);
-                    estaAnunciando = false;
-                    actualizarNotificacion("Error código: " + errorCode);
-                }
-            };
-        }
-        return callbackAnuncio;
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
     }
 
     private void crearCanalNotificacion() {
@@ -239,17 +126,6 @@ public class ServicioBeaconEmisor extends Service {
         if (nm != null) {
             nm.notify(NOTIFICACION_ID, crearNotificacion(texto));
         }
-    }
-
-    @Override
-    public void onDestroy() {
-        detenerAnuncio();
-        super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
     }
 
     public static void iniciar(Context ctx, String payload) {
