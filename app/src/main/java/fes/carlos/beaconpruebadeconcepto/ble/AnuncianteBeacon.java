@@ -36,9 +36,11 @@ public class AnuncianteBeacon {
     public AnuncianteBeacon(Context contexto) {
         this.contexto = contexto;
         this.manejador = new Handler(Looper.getMainLooper());
-
+        //Solicitamos permisos de BLE
         BluetoothManager bluetoothManager = (BluetoothManager)
                 contexto.getSystemService(Context.BLUETOOTH_SERVICE);
+        //Obtenemos el adaptador
+        //Si tenemos los permisos podemos acceder a BLUETOOH_ADVERTISE  Y BLUETOOH_SCAN
         this.adaptadorBluetooth = bluetoothManager.getAdapter();
         this.anunciante = adaptadorBluetooth != null ?
                 adaptadorBluetooth.getBluetoothLeAdvertiser() : null;
@@ -68,7 +70,9 @@ public class AnuncianteBeacon {
         Log.i(TAG, "Payload total: '" + payload + "' (" + payload.length() + " chars)");
 
         iniciarTareaActualizacion(payload);
-
+        //Parámetros de configuracion
+        //El beacon tiene 4 parametros de configuracion
+        //Settings, Datos, Respuesta, obtenerCallback
         AdvertiseSettings settings = construirConfiguracion();
         AdvertiseData datos = construirDatos(payload);
         AdvertiseData respuesta = construirRespuesta(payload);
@@ -76,6 +80,7 @@ public class AnuncianteBeacon {
         Log.i(TAG, ">>> LLAMANDO startAdvertising >>>");
 
         try {
+            //Transmite el beacon
             anunciante.startAdvertising(settings, datos, respuesta, obtenerCallback());
             estaAnunciando = true;
             Log.i(TAG, "Beacon iniciado: " + payload + " (len=" + payload.length() + ")");
@@ -152,8 +157,11 @@ public class AnuncianteBeacon {
 
     private AdvertiseSettings construirConfiguracion() {
         return new AdvertiseSettings.Builder()
+                //Equilibramos el consumo de la bateria y la velocidad de transmisión
                 .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
+                //Usamos el nivel de potencia más alto para la antena
                 .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
+                //Le dice a los dispositivos que no seconecten a el, si no que solo escuchen
                 .setConnectable(false)
                 .build();
     }

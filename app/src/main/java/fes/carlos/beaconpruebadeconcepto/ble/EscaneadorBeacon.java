@@ -99,6 +99,7 @@ public class EscaneadorBeacon {
         payloadAnterior = "";
 
         ScanSettings settings = new ScanSettings.Builder()
+                //El escaneo debe trabajar al maximo y escanea constantemente
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .setReportDelay(0)
                 .build();
